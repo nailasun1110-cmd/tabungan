@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Celengan Mochi – Simulasi Tabungan Mahasiswa</title>
+<meta name="claude:search" content="Aplikasi simulasi tabungan mahasiswa. Isi saldo awal, tabungan harian, dan jumlah hari untuk melihat tabel perkembangan saldo dan total akhir. Bertema pastel dengan maskot celengan babi bernama Mochi yang menyemangati. Mirip kalkulator tabungan atau celengan virtual.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff2ea;--card:#fffaf6cc;--ink:#7a4b5e;--soft:#a97b8a;--pink:#ffc6d9;--mint:#cdf1de;--sky:#cfe5ff;--lav:#e8dcff;--butter:#fff0ae;--peach:#ffd3b8;--line:#f8dcd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root:not([data-theme="light"]){color-scheme:light}
+@media not all{:root:not([data-theme="light"]){color-scheme:dark;--bg:#2a2236;--card:#3a2f4acc;--ink:#f5e9fb;--soft:#c9b8d9;--line:#52446a;--pink:#7d4a68;--mint:#3f6a5a;--sky:#3f5f82;--lav:#5a4a86;--butter:#7a6a35;--peach:#7a5240}}
+:root[data-theme="dark"]{--bg:#2a2236;--card:#3a2f4acc;--ink:#f5e9fb;--soft:#c9b8d9;--line:#52446a;--pink:#7d4a68;--mint:#3f6a5a;--sky:#3f5f82;--lav:#5a4a86;--butter:#7a6a35;--peach:#7a5240}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:var(--bg);background-image:radial-gradient(circle at 8% 6%,var(--pink) 0,transparent 30%),radial-gradient(circle at 94% 10%,var(--butter) 0,transparent 30%),radial-gradient(circle at 90% 55%,var(--mint) 0,transparent 32%),radial-gradient(circle at 6% 58%,var(--lav) 0,transparent 32%),radial-gradient(circle at 40% 105%,var(--peach) 0,transparent 38%),radial-gradient(circle at 55% 35%,#fff6df 0,transparent 45%);background-attachment:fixed;overflow-x:hidden}
+h1,h2,button,.num{font-family:'Fredoka',system-ui,sans-serif}
+.deco{position:fixed;pointer-events:none;font-size:26px;opacity:.75;animation:float 6s ease-in-out infinite;z-index:0}
+@keyframes float{50%{transform:translateY(-14px) rotate(8deg)}}
+main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:20px 16px 60px}
+header{text-align:center;margin-bottom:8px}
+h1{font-size:clamp(28px,6vw,44px);margin:6px 0 2px;font-weight:700}
+header p{margin:0;color:var(--soft)}
+.hero{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px 0 18px}
+#mascot{width:170px;cursor:pointer;transition:transform .2s;-webkit-tap-highlight-color:transparent;position:relative}
+#mascot svg{width:100%;height:auto;overflow:visible}
+#mascot:hover{transform:scale(1.05) rotate(-3deg)}
+#mascot.hop{animation:hop .6s}
+@keyframes hop{30%{transform:translateY(-34px) scale(.95,1.08)}60%{transform:translateY(0) scale(1.1,.9)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.bubble{position:relative;background:var(--card);border:3px solid var(--pink);border-radius:26px;padding:14px 18px;max-width:380px;min-height:64px;font-weight:700;backdrop-filter:blur(6px)}
+.bubble::before{content:"";position:absolute;left:-14px;top:50%;width:22px;height:22px;background:var(--card);border-left:3px solid var(--pink);border-bottom:3px solid var(--pink);transform:translateY(-50%) rotate(45deg)}
+@media(max-width:560px){.bubble::before{left:50%;top:-13px;transform:translateX(-50%) rotate(135deg)}}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:28px;padding:20px;border:3px solid var(--line);backdrop-filter:blur(6px)}
+.card h2{margin:0 0 12px;font-size:20px}
+label{display:block;font-weight:700;margin:12px 0 5px;font-size:15px}
+.field{display:flex;align-items:center;background:var(--bg);border:3px solid var(--sky);border-radius:18px;padding:0 12px;transition:.2s}
+.field:focus-within{border-color:var(--pink);transform:scale(1.02)}
+.field span{color:var(--soft);font-weight:700;margin-right:6px}
+input[type=number]{flex:1;min-width:0;border:0;background:transparent;font:600 18px 'Fredoka',sans-serif;color:var(--ink);padding:11px 0;outline:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:0;border-radius:99px;padding:6px 12px;font-size:13px;background:var(--butter);color:var(--ink);cursor:pointer;transition:.15s}
+.chip:hover{transform:translateY(-2px) rotate(-2deg);background:var(--peach)}
+.go{width:100%;margin-top:18px;border:0;border-radius:22px;padding:14px;font-size:19px;font-weight:600;color:#5b2a45;background:linear-gradient(135deg,#ffb3d0,#ffd3a8);box-shadow:0 6px 0 #f08fb4;cursor:pointer;transition:.1s}
+.go:hover{transform:translateY(-2px)}.go:active{transform:translateY(5px);box-shadow:0 1px 0 #f08fb4}
+button:focus-visible,input:focus-visible,.chip:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+.err{color:#d6457a;font-weight:700;min-height:20px;margin:8px 0 0;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat{border-radius:22px;padding:12px 14px}
+.stat small{display:block;color:var(--soft);font-weight:700}
+.stat b{font-size:clamp(17px,3.6vw,23px);word-break:break-word}
+.s1{background:var(--mint)}.s2{background:var(--sky)}.s3{background:var(--butter)}
+.final{background:linear-gradient(135deg,var(--pink),var(--lav));text-align:center;border-radius:26px;padding:16px;margin-bottom:14px}
+.final .num{font-size:clamp(30px,8vw,46px);font-weight:700}
+.chart{width:100%;height:150px;background:var(--bg);border-radius:20px;margin-bottom:14px}
+.tablewrap{max-height:380px;overflow:auto;border-radius:20px;border:3px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:420px}
+th{position:sticky;top:0;background:var(--lav);padding:10px;text-align:right;font-family:'Fredoka',sans-serif;z-index:1}
+td{padding:8px 10px;text-align:right;border-top:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th:last-child,td:last-child{text-align:center}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--pink) 18%,transparent)}
+tr.mile td{background:var(--butter);font-weight:700}
+.empty{text-align:center;color:var(--soft);padding:30px 10px}
+.coin,.heart{position:fixed;z-index:50;pointer-events:none;font-size:24px;animation:fall 1.4s ease-in forwards}
+.heart{animation:rise 1.2s ease-out forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@keyframes rise{to{transform:translateY(-120px) scale(1.4);opacity:0}}
+.mood{position:absolute;top:-8px;right:-6px;font-size:36px;animation:bob 1.6s ease-in-out infinite;pointer-events:none;z-index:2}
+@keyframes bob{50%{transform:translateY(-8px) rotate(10deg)}}
+.reacts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:-4px 0 18px}
+.react{border-radius:99px;padding:9px 15px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;background:var(--card);border:3px solid var(--pink);transition:.15s}
+.react:hover{transform:translateY(-3px) scale(1.06);background:var(--butter)}
+.react:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+.emo{position:fixed;z-index:50;pointer-events:none;font-size:28px;animation:pop 1.3s ease-out forwards}
+@keyframes pop{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(var(--r));opacity:0}}
+#mascot.dance{animation:dance .9s}
+@keyframes dance{20%{transform:rotate(-14deg) translateY(-12px)}40%{transform:rotate(14deg)}60%{transform:rotate(-14deg) translateY(-12px)}80%{transform:rotate(14deg)}}
+#mascot.spin{animation:spin .8s}
+@keyframes spin{to{transform:rotate(360deg) scale(1.1)}}
+footer{text-align:center;color:var(--soft);margin-top:22px;font-size:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<span class="deco" style="left:4%;top:12%">⭐</span><span class="deco" style="right:6%;top:8%;animation-delay:1s">☁️</span><span class="deco" style="left:8%;top:62%;animation-delay:2s">💖</span><span class="deco" style="right:5%;top:55%;animation-delay:.5s">✨</span><span class="deco" style="left:90%;top:85%;animation-delay:3s">🌸</span><span class="deco" style="left:2%;top:88%;animation-delay:1.5s">🍀</span>
+<main>
+<header>
+  <h1>🐷 Celengan Mochi</h1>
+  <p>Simulasi tabungan mahasiswa: sedikit demi sedikit, lama-lama jadi buku!</p>
+</header>
+
+<section class="hero">
+  <div id="mascot" role="button" tabindex="0" aria-label="Elus Mochi">
+    <span class="mood" id="mood" aria-hidden="true">😊</span>
+    <svg viewBox="0 0 200 180" aria-hidden="true">
+      <ellipse cx="100" cy="172" rx="62" ry="7" fill="#000" opacity=".08"/>
+      <ellipse cx="52" cy="52" rx="20" ry="26" fill="#ff9ec4" transform="rotate(-25 52 52)"/>
+      <ellipse cx="148" cy="52" rx="20" ry="26" fill="#ff9ec4" transform="rotate(25 148 52)"/>
+      <rect x="62" y="150" width="22" height="22" rx="10" fill="#ffaccb"/><rect x="116" y="150" width="22" height="22" rx="10" fill="#ffaccb"/>
+      <ellipse cx="100" cy="102" rx="84" ry="68" fill="#ffc2d9"/>
+      <rect x="78" y="40" width="44" height="8" rx="4" fill="#e0709a"/>
+      <g class="eye"><ellipse cx="68" cy="92" rx="9" ry="12" fill="#5b4a6b"/><circle cx="71" cy="87" r="3.5" fill="#fff"/></g>
+      <g class="eye"><ellipse cx="132" cy="92" rx="9" ry="12" fill="#5b4a6b"/><circle cx="135" cy="87" r="3.5" fill="#fff"/></g>
+      <ellipse cx="48" cy="116" rx="13" ry="8" fill="#ff8fb5" opacity=".7"/><ellipse cx="152" cy="116" rx="13" ry="8" fill="#ff8fb5" opacity=".7"/>
+      <ellipse cx="100" cy="120" rx="26" ry="19" fill="#ff9ec4"/>
+      <ellipse cx="91" cy="120" rx="4" ry="6" fill="#c25a82"/><ellipse cx="109" cy="120" rx="4" ry="6" fill="#c25a82"/>
+      <path id="mouth" d="M88 142 Q100 154 112 142" stroke="#c25a82" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <text x="152" y="30" font-size="22">🎀</text>
+    </svg>
+  </div>
+  <div class="bubble" id="bubble" aria-live="polite"></div>
+</section>
+<div class="reacts">
+  <button class="react" data-r="peluk">🤗 Peluk Mochi</button>
+  <button class="react" data-r="makan">🍪 Kasih camilan</button>
+  <button class="react" data-r="joget">💃 Ajak joget</button>
+  <button class="react" data-r="semangat">💪 Minta semangat</button>
+</div>
+
+<div class="grid">
+  <section class="card">
+    <h2>🎒 Atur tabunganmu</h2>
+    <label for="awal">Saldo awal</label>
+    <div class="field"><span>Rp</span><input id="awal" type="number" min="0" step="1000" value="100000" inputmode="numeric"></div>
+    <label for="harian">Tabungan per hari</label>
+    <div class="field"><span>Rp</span><input id="harian" type="number" min="0" step="500" value="5000" inputmode="numeric"></div>
+    <div class="chips" data-for="harian"><button class="chip" data-v="2000">2rb</button><button class="chip" data-v="5000">5rb</button><button class="chip" data-v="10000">10rb</button><button class="chip" data-v="20000">20rb</button></div>
+    <label for="hari">Jumlah hari</label>
+    <div class="field"><span>📅</span><input id="hari" type="number" min="1" max="3650" step="1" value="365" inputmode="numeric"></div>
+    <div class="chips" data-for="hari"><button class="chip" data-v="30">30 hari</button><button class="chip" data-v="180">1 semester</button><button class="chip" data-v="365">1 tahun</button><button class="chip" data-v="1460">4 tahun</button></div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="go" id="go">🪙 Mulai menabung!</button>
+  </section>
+
+  <section class="card" id="hasil">
+    <h2>📈 Hasil simulasi</h2>
+    <div class="empty">Isi data di samping lalu tekan tombol. Mochi sudah tidak sabar! 🐷</div>
+  </section>
+</div>
+<footer>Klik Mochi untuk mengelusnya 💕</footer>
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var rp=function(n){return 'Rp'+Math.round(n).toLocaleString('id-ID')};
+  var bubble=$('bubble'),mascot=$('mascot'),typer=null;
+
+  function say(text){
+    clearInterval(typer);bubble.textContent='';var i=0,ch=Array.from(text);
+    typer=setInterval(function(){bubble.textContent=ch.slice(0,++i).join('');if(i>=ch.length)clearInterval(typer)},22);
+  }
+  function pick(a){return a[Math.floor(Math.random()*a.length)]}
+
+  var h=new Date().getHours();
+  var sapa=h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam';
+  say(sapa+', kak! Aku Mochi 🐷 Yuk mulai menabung buat beli buku kuliah. Kamu pasti bisa!');
+
+  var semangat=['Sedikit demi sedikit, lama-lama jadi bukit! ⛰️','Hebat! Menabung hari ini, buku baru besok 📚','Kamu keren banget, kak! Aku bangga 💖','Setiap koin adalah langkah menuju impianmu ✨','Jangan menyerah ya, Mochi selalu di sini 🐾','Uang jajan disisihkan itu tanda dewasa lho 🌟'];
+  var hearts=['💖','💕','✨','🌸','⭐'];
+
+  function burst(list,n,fromEl){
+    var r=fromEl.getBoundingClientRect();
+    for(var i=0;i<n;i++){(function(i){setTimeout(function(){
+      var s=document.createElement('span');s.textContent=pick(list);
+      s.className=list===hearts?'heart':'coin';
+      s.style.left=(list===hearts?r.left+r.width/2+(Math.random()-.5)*100:Math.random()*100+'vw');
+      if(list===hearts)s.style.left=(r.left+r.width/2+(Math.random()-.5)*100)+'px';
+      s.style.top=(list===hearts?r.top+20:-30)+'px';
+      document.body.appendChild(s);setTimeout(function(){s.remove()},1500);
+    },i*70)})(i)}
+  }
+  var mouth=$('mouth'),mood=$('mood'),clicks=0;
+  var faces={happy:'M88 142 Q100 154 112 142',wow:'M92 142 Q100 160 108 142 Z',smile:'M84 140 Q100 162 116 140'};
+  var moods=['😊','🥰','😆','🤩','😋','🥳','😎','🤗'];
+  var allEmo=['😄','😍','🥰','🤩','😘','🥳','🎉','💖','💕','✨','🌈','🍪','🍓','🧸','📚','🪙','🐾','🌸','⭐','🦄','🍭','💪','🎀','😻'];
+  function emo(list,n){
+    if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    var r=mascot.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    for(var i=0;i<n;i++){(function(i){setTimeout(function(){
+      var s=document.createElement('span'),a=Math.random()*Math.PI*2,dist=90+Math.random()*130;
+      s.className='emo';s.textContent=pick(list);
+      s.style.left=cx+'px';s.style.top=cy+'px';
+      s.style.setProperty('--dx',Math.cos(a)*dist+'px');s.style.setProperty('--dy',(Math.sin(a)*dist-40)+'px');s.style.setProperty('--r',(Math.random()*120-60)+'deg');
+      document.body.appendChild(s);setTimeout(function(){s.remove()},1400);
+    },i*45)})(i)}
+  }
+  function anim(c){mascot.classList.remove('hop','dance','spin');void mascot.offsetWidth;mascot.classList.add(c)}
+  function setMood(face,e){mouth.setAttribute('d',faces[face]);mood.textContent=e||pick(moods)}
+  function pet(){
+    clicks++;anim(clicks%7===0?'spin':'hop');
+    setMood(clicks%2?'smile':'wow');
+    emo(allEmo,clicks%5===0?24:10);
+    say(clicks%5===0?'Aaah Mochi senang banget!! '+clicks+' elusan 🥳💖':pick(semangat)+' '+pick(allEmo)+pick(allEmo));
+    setTimeout(function(){setMood('happy')},1500);
+  }
+  mascot.addEventListener('click',pet);
+  mascot.addEventListener('mouseenter',function(){setMood('wow','😳')});
+  mascot.addEventListener('mouseleave',function(){setMood('happy','😊')});
+  var R={
+    peluk:function(){anim('hop');setMood('smile','🤗');emo(['🤗','💖','💕','🧸','🥰','💗'],16);say('Pelukan hangat buat kamu! Terima kasih sudah rajin menabung 🤗💞')},
+    makan:function(){anim('hop');setMood('wow','😋');emo(['🍪','🍩','🍓','🍰','🍡','🧁','😋'],16);say('Nyam nyam! Enak banget 😋🍪 Tapi tetap hemat ya, kak 😆')},
+    joget:function(){anim('dance');setMood('smile','🕺');emo(['🎵','🎶','💃','🕺','🪩','✨','🎉'],20);say('Ayo joget bareng! Tabungan makin lancar 🎶💃')},
+    semangat:function(){anim('spin');setMood('smile','💪');emo(['💪','🔥','⭐','🚀','🌈','🏆','👏'],20);say(pick(semangat)+' 💪🔥')}
+  };
+  document.querySelector('.reacts').addEventListener('click',function(e){
+    var b=e.target.closest('.react');if(!b)return;
+    R[b.dataset.r]();setTimeout(function(){setMood('happy','😊')},2000);
+  });
+  setInterval(function(){if(!document.hidden){emo(allEmo,2);mood.textContent=pick(moods)}},5000);
+  mascot.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pet()}});
+
+  document.querySelectorAll('.chips').forEach(function(c){
+    c.addEventListener('click',function(e){
+      var b=e.target.closest('.chip');if(!b)return;
+      $(c.dataset['for']).value=b.dataset.v;say(pick(['Pilihan bagus! 👍','Oke, siap dihitung ✏️','Mantap, kak! 🌈']));
+    });
+  });
+
+  function milestoneMsg(total){
+    if(total>=10000000)return 'Wow, lebih dari 10 juta!! Kamu bisa beli laptop impian 💻🎉';
+    if(total>=5000000)return 'Luar biasa! Cukup untuk semua buku satu semester dan lebih 🎓';
+    if(total>=1000000)return 'Yeay, lebih dari sejuta rupiah! Kamu hebat sekali 🥳';
+    return 'Tabunganmu mulai tumbuh! Tetap semangat ya 🌱';
+  }
+
+  function animateNum(el,to){
+    var t0=performance.now(),d=900;
+    (function f(t){var p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=rp(to*e);if(p<1)requestAnimationFrame(f)})(t0);
+  }
+
+  function hitung(){
+    var awal=parseFloat($('awal').value),harian=parseFloat($('harian').value),hari=parseInt($('hari').value,10),err=$('err');
+    if(isNaN(awal)||isNaN(harian)||isNaN(hari)||awal<0||harian<0){err.textContent='Isi semua kolom dengan angka 0 atau lebih ya, kak.';say('Hmm, ada yang belum diisi dengan benar 🙈');return}
+    if(hari<1||hari>3650){err.textContent='Jumlah hari harus antara 1 dan 3.650.';say('Jumlah harinya 1 sampai 3.650 ya 📅');return}
+    err.textContent='';
+
+    // Perulangan: hitung saldo setiap hari
+    var saldo=awal,rows='',pts=[awal],lastRow='';
+    for(var d=1;d<=hari;d++){
+      saldo+=harian;
+      pts.push(saldo);
+      var mile=(d%30===0||d===hari||d===1);
+      var cat=d===hari?'🏆':d%100===0?'🎉':d%30===0?'⭐':d===1?'🌱':'';
+      rows+='<tr'+(mile&&cat?' class="mile"':'')+'><td>Hari '+d+'</td><td>+'+rp(harian)+'</td><td>'+rp(saldo)+'</td><td>'+cat+'</td></tr>';
+    }
+    var rowAwal='<tr><td>Awal</td><td>–</td><td>'+rp(awal)+'</td><td>🐷</td></tr>';
+    var tabungan=harian*hari;
+
+    // grafik
+    var W=600,H=150,max=Math.max.apply(null,[saldo,1]),step=Math.max(1,Math.floor(pts.length/120)),path='';
+    for(var i=0;i<pts.length;i+=step){path+=(i?' L':'M')+(i/(pts.length-1||1)*W).toFixed(1)+' '+(H-14-(pts[i]/max)*(H-34)).toFixed(1)}
+    path+=' L'+W+' '+(H-14-(saldo/max)*(H-34)).toFixed(1);
+
+    $('hasil').innerHTML='<h2>📈 Hasil simulasi</h2>'
+      +'<div class="final"><div>Saldo di hari ke-'+hari.toLocaleString('id-ID')+'</div><div class="num" id="akhir">Rp0</div></div>'
+      +'<div class="stats"><div class="stat s1"><small>Saldo awal</small><b class="num">'+rp(awal)+'</b></div><div class="stat s2"><small>Total ditabung</small><b class="num">'+rp(tabungan)+'</b></div><div class="stat s3"><small>Rata-rata/bulan</small><b class="num">'+rp(harian*30)+'</b></div></div>'
+      +'<svg class="chart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Grafik pertumbuhan saldo"><path d="'+path+' L'+W+' '+H+' L0 '+H+'Z" fill="#c4f0dc" opacity=".55"/><path d="'+path+'" fill="none" stroke="#ff8fb5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'
+      +'<div class="tablewrap"><table><thead><tr><th>Hari</th><th>Tabungan</th><th>Saldo</th><th></th></tr></thead><tbody>'+rowAwal+rows+'</tbody></table></div>';
+
+    animateNum($('akhir'),saldo);
+    burst(['🪙','💰','🪙','✨'],14,mascot);emo(['🥳','🎉','🤩','💰','🪙','✨','🏆','😍'],18);setMood('smile','🤩');setTimeout(function(){setMood('happy','😊')},2500);
+    mascot.classList.remove('hop');void mascot.offsetWidth;mascot.classList.add('hop');
+    say('Tadaa! Di hari ke-'+hari+' saldomu '+rp(saldo)+'. '+milestoneMsg(saldo));
+    $('hasil').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  $('go').addEventListener('click',hitung);
+  ['awal','harian','hari'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter')hitung()});$(id).addEventListener('focus',function(){say(pick({awal:['Berapa saldo awalmu? Berapa pun, itu awal yang bagus 🌷'],harian:['Nominal harian kecil pun tidak apa-apa, yang penting konsisten 💪'],hari:['Mau menabung berapa lama? Makin lama makin banyak lho 🚀']}[id]))})});
+})();
+</script>
+</body>
+</html>
