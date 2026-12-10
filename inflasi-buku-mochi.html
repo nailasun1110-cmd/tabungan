@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mochi Ekonom – Simulasi Inflasi Harga Buku</title>
+<meta name="claude:search" content="Simulasi inflasi harga buku kuliah dari tahun 2025. Atur uang, harga buku awal, inflasi per tahun, dan jumlah tahun untuk melihat tabel harga, jumlah buku yang bisa dibeli, dan penurunan daya beli. Bertema pastel dengan maskot celengan babi Mochi. Mirip kalkulator inflasi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff2ea;--card:#fffaf6cc;--ink:#7a4b5e;--soft:#a97b8a;--pink:#ffc6d9;--mint:#cdf1de;--sky:#cfe5ff;--lav:#e8dcff;--butter:#fff0ae;--peach:#ffd3b8;--line:#f8dcd6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:var(--bg);background-image:radial-gradient(circle at 8% 6%,var(--pink) 0,transparent 30%),radial-gradient(circle at 94% 10%,var(--butter) 0,transparent 30%),radial-gradient(circle at 90% 55%,var(--mint) 0,transparent 32%),radial-gradient(circle at 6% 58%,var(--lav) 0,transparent 32%),radial-gradient(circle at 40% 105%,var(--peach) 0,transparent 38%),radial-gradient(circle at 55% 35%,#fff6df 0,transparent 45%);background-attachment:fixed;overflow-x:hidden}
+h1,h2,button,.num{font-family:'Fredoka',system-ui,sans-serif}
+.deco{position:fixed;pointer-events:none;font-size:26px;opacity:.75;animation:float 6s ease-in-out infinite;z-index:0}
+@keyframes float{50%{transform:translateY(-14px) rotate(8deg)}}
+main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:20px 16px 60px}
+header{text-align:center;margin-bottom:8px}
+h1{font-size:clamp(28px,6vw,44px);margin:6px 0 2px;font-weight:700}
+header p{margin:0;color:var(--soft)}
+.hero{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px 0 14px}
+#mascot{width:170px;cursor:pointer;transition:transform .2s;-webkit-tap-highlight-color:transparent;position:relative}
+#mascot svg{width:100%;height:auto;overflow:visible}
+#mascot:hover{transform:scale(1.05) rotate(-3deg)}
+#mascot.hop{animation:hop .6s}
+@keyframes hop{30%{transform:translateY(-34px) scale(.95,1.08)}60%{transform:translateY(0) scale(1.1,.9)}}
+#mascot.dance{animation:dance .9s}
+@keyframes dance{20%{transform:rotate(-14deg) translateY(-12px)}40%{transform:rotate(14deg)}60%{transform:rotate(-14deg) translateY(-12px)}80%{transform:rotate(14deg)}}
+#mascot.spin{animation:spin .8s}
+@keyframes spin{to{transform:rotate(360deg) scale(1.1)}}
+.mood{position:absolute;top:-8px;right:-6px;font-size:36px;animation:bob 1.6s ease-in-out infinite;pointer-events:none;z-index:2}
+@keyframes bob{50%{transform:translateY(-8px) rotate(10deg)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.bubble{position:relative;background:var(--card);border:3px solid var(--pink);border-radius:26px;padding:14px 18px;max-width:380px;min-height:64px;font-weight:700;backdrop-filter:blur(6px)}
+.bubble::before{content:"";position:absolute;left:-14px;top:50%;width:22px;height:22px;background:var(--card);border-left:3px solid var(--pink);border-bottom:3px solid var(--pink);transform:translateY(-50%) rotate(45deg)}
+@media(max-width:560px){.bubble::before{left:50%;top:-13px;transform:translateX(-50%) rotate(135deg)}}
+.reacts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 18px}
+.react{border-radius:99px;padding:9px 15px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;background:var(--card);border:3px solid var(--pink);transition:.15s}
+.react:hover{transform:translateY(-3px) scale(1.06);background:var(--butter)}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:28px;padding:20px;border:3px solid var(--line);backdrop-filter:blur(6px)}
+.card h2{margin:0 0 12px;font-size:20px}
+.info p{margin:0 0 10px;line-height:1.55}
+.info ul{margin:0;padding-left:20px;line-height:1.7}
+.info code{background:var(--butter);border-radius:8px;padding:2px 8px;font-family:'Fredoka',sans-serif;font-size:14px}
+label{display:block;font-weight:700;margin:12px 0 5px;font-size:15px}
+.field{display:flex;align-items:center;background:var(--bg);border:3px solid var(--sky);border-radius:18px;padding:0 12px;transition:.2s}
+.field:focus-within{border-color:var(--pink);transform:scale(1.02)}
+.field span{color:var(--soft);font-weight:700;margin-right:6px}
+input[type=number]{flex:1;min-width:0;border:0;background:transparent;font:600 18px 'Fredoka',sans-serif;color:var(--ink);padding:11px 0;outline:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:0;border-radius:99px;padding:6px 12px;font-size:13px;background:var(--butter);color:var(--ink);cursor:pointer;transition:.15s}
+.chip:hover{transform:translateY(-2px) rotate(-2deg);background:var(--peach)}
+.go{width:100%;margin-top:18px;border:0;border-radius:22px;padding:14px;font-size:19px;font-weight:600;color:#5b2a45;background:linear-gradient(135deg,#ffb3d0,#ffd3a8);box-shadow:0 6px 0 #f08fb4;cursor:pointer;transition:.1s}
+.go:hover{transform:translateY(-2px)}.go:active{transform:translateY(5px);box-shadow:0 1px 0 #f08fb4}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+.err{color:#d6457a;font-weight:700;min-height:20px;margin:8px 0 0;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat{border-radius:22px;padding:12px 14px}
+.stat small{display:block;color:var(--soft);font-weight:700}
+.stat b{font-size:clamp(17px,3.6vw,23px);word-break:break-word}
+.s1{background:var(--mint)}.s2{background:var(--sky)}.s3{background:var(--butter)}
+.final{background:linear-gradient(135deg,var(--pink),var(--lav));text-align:center;border-radius:26px;padding:16px;margin-bottom:14px}
+.final .num{font-size:clamp(34px,9vw,52px);font-weight:700}
+.chart{width:100%;height:160px;background:var(--bg);border-radius:20px;margin-bottom:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:700;margin-bottom:14px;color:var(--soft)}
+.tablewrap{max-height:400px;overflow:auto;border-radius:20px;border:3px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:600px}
+th{position:sticky;top:0;background:var(--lav);padding:10px;text-align:right;font-family:'Fredoka',sans-serif;z-index:1}
+td{padding:8px 10px;text-align:right;border-top:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th:last-child,td:last-child{text-align:center}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--pink) 18%,transparent)}
+tr.drop td{background:var(--butter);font-weight:700}
+.neg{color:#d6457a;font-weight:700}
+.empty{text-align:center;color:var(--soft);padding:30px 10px}
+.emo{position:fixed;z-index:50;pointer-events:none;font-size:28px;animation:pop 1.3s ease-out forwards}
+@keyframes pop{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(var(--r));opacity:0}}
+footer{text-align:center;color:var(--soft);margin-top:22px;font-size:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<span class="deco" style="left:4%;top:12%">⭐</span><span class="deco" style="right:6%;top:8%;animation-delay:1s">☁️</span><span class="deco" style="left:8%;top:62%;animation-delay:2s">📚</span><span class="deco" style="right:5%;top:55%;animation-delay:.5s">✨</span><span class="deco" style="left:90%;top:85%;animation-delay:3s">🌸</span><span class="deco" style="left:2%;top:88%;animation-delay:1.5s">🍀</span>
+<main>
+<header>
+  <h1>🎓 Mochi Ekonom</h1>
+  <p>Simulasi inflasi harga buku kuliah dan daya beli uangmu</p>
+</header>
+
+<section class="hero">
+  <div id="mascot" role="button" tabindex="0" aria-label="Elus Mochi">
+    <span class="mood" id="mood" aria-hidden="true">🤓</span>
+    <svg viewBox="0 0 200 180" aria-hidden="true">
+      <ellipse cx="100" cy="172" rx="62" ry="7" fill="#000" opacity=".08"/>
+      <ellipse cx="52" cy="52" rx="20" ry="26" fill="#ff9ec4" transform="rotate(-25 52 52)"/>
+      <ellipse cx="148" cy="52" rx="20" ry="26" fill="#ff9ec4" transform="rotate(25 148 52)"/>
+      <rect x="62" y="150" width="22" height="22" rx="10" fill="#ffaccb"/><rect x="116" y="150" width="22" height="22" rx="10" fill="#ffaccb"/>
+      <ellipse cx="100" cy="102" rx="84" ry="68" fill="#ffc2d9"/>
+      <rect x="78" y="40" width="44" height="8" rx="4" fill="#e0709a"/>
+      <g class="eye"><ellipse cx="68" cy="92" rx="9" ry="12" fill="#5b4a6b"/><circle cx="71" cy="87" r="3.5" fill="#fff"/></g>
+      <g class="eye"><ellipse cx="132" cy="92" rx="9" ry="12" fill="#5b4a6b"/><circle cx="135" cy="87" r="3.5" fill="#fff"/></g>
+      <ellipse cx="48" cy="116" rx="13" ry="8" fill="#ff8fb5" opacity=".7"/><ellipse cx="152" cy="116" rx="13" ry="8" fill="#ff8fb5" opacity=".7"/>
+      <ellipse cx="100" cy="120" rx="26" ry="19" fill="#ff9ec4"/>
+      <ellipse cx="91" cy="120" rx="4" ry="6" fill="#c25a82"/><ellipse cx="109" cy="120" rx="4" ry="6" fill="#c25a82"/>
+      <path id="mouth" d="M88 142 Q100 154 112 142" stroke="#c25a82" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <text x="72" y="40" font-size="34">🎓</text>
+    </svg>
+  </div>
+  <div class="bubble" id="bubble" aria-live="polite"></div>
+</section>
+<div class="reacts">
+  <button class="react" data-r="peluk">🤗 Peluk Mochi</button>
+  <button class="react" data-r="makan">🍪 Kasih camilan</button>
+  <button class="react" data-r="joget">💃 Ajak joget</button>
+  <button class="react" data-r="ajar">📖 Jelaskan inflasi</button>
+</div>
+
+<section class="card info">
+  <h2>📖 Keterangan</h2>
+  <p>Kamu punya uang <b>Rp100.000</b> pada tahun <b>2025</b> untuk membeli buku kuliah seharga <b>Rp13.250</b> per buku. Harga buku naik rata-rata <b>5% setiap tahun</b> karena inflasi, sementara uangmu tetap. Semua buku diasumsikan sama jenis dan harganya. Kamu bisa mengubah angka-angkanya di bawah ini.</p>
+  <ul>
+    <li>Harga tahun ke-t: <code>harga awal × (1 + inflasi)ᵗ</code></li>
+    <li>Jumlah buku: <code>uang ÷ harga</code>, dibulatkan ke bawah</li>
+    <li>Daya beli: <code>harga awal ÷ harga sekarang × 100%</code></li>
+  </ul>
+</section>
+
+<div class="grid">
+  <section class="card">
+    <h2>🧮 Atur simulasinya</h2>
+    <label for="uang">Uang yang kamu punya</label>
+    <div class="field"><span>Rp</span><input id="uang" type="number" min="1" step="1000" value="100000" inputmode="numeric"></div>
+    <label for="harga">Harga buku di tahun 2025</label>
+    <div class="field"><span>Rp</span><input id="harga" type="number" min="1" step="250" value="13250" inputmode="numeric"></div>
+    <label for="inflasi">Inflasi per tahun</label>
+    <div class="field"><input id="inflasi" type="number" min="-50" max="200" step="0.5" value="5" inputmode="decimal"><span>%</span></div>
+    <div class="chips" data-for="inflasi"><button class="chip" data-v="2">2%</button><button class="chip" data-v="5">5%</button><button class="chip" data-v="8">8%</button><button class="chip" data-v="12">12%</button></div>
+    <label for="tahun">Sampai tahun ke-n</label>
+    <div class="field"><span>📅</span><input id="tahun" type="number" min="1" max="100" step="1" value="10" inputmode="numeric"></div>
+    <div class="chips" data-for="tahun"><button class="chip" data-v="5">5</button><button class="chip" data-v="10">10</button><button class="chip" data-v="20">20</button><button class="chip" data-v="30">30</button></div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="go" id="go">📈 Hitung inflasinya!</button>
+  </section>
+
+  <section class="card" id="hasil">
+    <h2>📊 Hasil simulasi</h2>
+    <div class="empty">Atur angkanya lalu tekan tombol. Mochi siap jadi asisten ekonomimu! 🐷</div>
+  </section>
+</div>
+<footer>Klik Mochi untuk mengelusnya 💕</footer>
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var rp=function(n){return 'Rp'+n.toLocaleString('id-ID',{maximumFractionDigits:0})};
+  var pct=function(n,d){return n.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d})+'%'};
+  var pick=function(a){return a[Math.floor(Math.random()*a.length)]};
+  var bubble=$('bubble'),mascot=$('mascot'),mouth=$('mouth'),mood=$('mood'),typer=null,clicks=0;
+
+  function say(text){
+    clearInterval(typer);bubble.textContent='';var i=0,ch=Array.from(text);
+    typer=setInterval(function(){bubble.textContent=ch.slice(0,++i).join('');if(i>=ch.length)clearInterval(typer)},22);
+  }
+  var h=new Date().getHours();
+  var sapa=h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam';
+  say(sapa+', calon ahli ekonomi! 🎓 Aku Mochi. Yuk lihat bagaimana inflasi menggerogoti uang Rp100.000 kamu 📚');
+
+  var semangat=['Paham inflasi itu langkah pertama jadi ekonom hebat! 🎓','Uang yang disimpan tanpa tumbuh akan kalah oleh inflasi 📉','Belajar ekonomi sambil menabung, kamu keren banget 💖','Setiap angka punya cerita, kak. Ayo baca ceritanya 📊','Mochi bangga sama kamu! 🌟'];
+  var faces={happy:'M88 142 Q100 154 112 142',wow:'M92 142 Q100 160 108 142 Z',smile:'M84 140 Q100 162 116 140'};
+  var moods=['🤓','🥰','😆','🤩','🧐','🥳','😎','🤗'];
+  var allEmo=['📚','📈','📉','🎓','🪙','💰','✨','🌈','🍪','🧸','🐾','🌸','⭐','🦄','🍭','💖','🥰','😍','🤩','🥳'];
+
+  function emo(list,n){
+    if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    var r=mascot.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    for(var i=0;i<n;i++){(function(i){setTimeout(function(){
+      var s=document.createElement('span'),a=Math.random()*Math.PI*2,dist=90+Math.random()*130;
+      s.className='emo';s.textContent=pick(list);s.style.left=cx+'px';s.style.top=cy+'px';
+      s.style.setProperty('--dx',Math.cos(a)*dist+'px');s.style.setProperty('--dy',(Math.sin(a)*dist-40)+'px');s.style.setProperty('--r',(Math.random()*120-60)+'deg');
+      document.body.appendChild(s);setTimeout(function(){s.remove()},1400);
+    },i*45)})(i)}
+  }
+  function anim(c){mascot.classList.remove('hop','dance','spin');void mascot.offsetWidth;mascot.classList.add(c)}
+  function setMood(face,e){mouth.setAttribute('d',faces[face]);mood.textContent=e||pick(moods)}
+  function pet(){
+    clicks++;anim(clicks%7===0?'spin':'hop');setMood(clicks%2?'smile':'wow');
+    emo(allEmo,clicks%5===0?24:10);
+    say(clicks%5===0?'Aaah Mochi senang banget!! '+clicks+' elusan 🥳💖':pick(semangat)+' '+pick(allEmo)+pick(allEmo));
+    setTimeout(function(){setMood('happy')},1500);
+  }
+  mascot.addEventListener('click',pet);
+  mascot.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pet()}});
+  mascot.addEventListener('mouseenter',function(){setMood('wow','😳')});
+  mascot.addEventListener('mouseleave',function(){setMood('happy','🤓')});
+  var R={
+    peluk:function(){anim('hop');setMood('smile','🤗');emo(['🤗','💖','💕','🧸','🥰','💗'],16);say('Pelukan hangat buat calon ekonom! 🤗💞')},
+    makan:function(){anim('hop');setMood('wow','😋');emo(['🍪','🍩','🍓','🍰','🍡','🧁','😋'],16);say('Nyam nyam! Camilan juga kena inflasi lho 😋🍪')},
+    joget:function(){anim('dance');setMood('smile','🕺');emo(['🎵','🎶','💃','🕺','✨','🎉'],20);say('Ayo joget! Harga naik pun kita tetap ceria 🎶💃')},
+    ajar:function(){anim('spin');setMood('smile','🧐');emo(['📖','📈','📉','🎓','💡','🪙'],18);say('Inflasi = harga barang naik terus, jadi uang yang sama bisa beli lebih sedikit 📉📚')}
+  };
+  document.querySelector('.reacts').addEventListener('click',function(e){
+    var b=e.target.closest('.react');if(!b)return;
+    R[b.dataset.r]();setTimeout(function(){setMood('happy','🤓')},2000);
+  });
+  document.querySelectorAll('.chips').forEach(function(c){
+    c.addEventListener('click',function(e){
+      var b=e.target.closest('.chip');if(!b)return;
+      $(c.dataset['for']).value=b.dataset.v;say(pick(['Pilihan bagus! 👍','Oke, siap dihitung ✏️','Mantap, kak! 🌈']));
+    });
+  });
+  var tips={uang:'Berapa uang yang kamu siapkan? 💰',harga:'Harga buku awal tahun 2025, ya 📖',inflasi:'Inflasi makin besar, daya beli makin kecil 📉',tahun:'Mau melihat sampai tahun berapa? 🔮'};
+  Object.keys(tips).forEach(function(id){
+    $(id).addEventListener('focus',function(){say(tips[id])});
+    $(id).addEventListener('keydown',function(e){if(e.key==='Enter')hitung()});
+  });
+  setInterval(function(){if(!document.hidden){emo(allEmo,2);mood.textContent=pick(moods)}},5000);
+
+  function animateNum(el,to){
+    var t0=performance.now();
+    (function f(t){var p=Math.min(1,(t-t0)/900),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(f)})(t0);
+  }
+
+  function hitung(){
+    var uang=parseFloat($('uang').value),p0=parseFloat($('harga').value),inf=parseFloat($('inflasi').value),n=parseInt($('tahun').value,10),err=$('err');
+    if(isNaN(uang)||isNaN(p0)||isNaN(inf)||isNaN(n)||uang<=0||p0<=0){err.textContent='Isi uang dan harga buku dengan angka lebih dari 0 ya, kak.';say('Hmm, ada kolom yang belum benar 🙈');return}
+    if(inf<-50||inf>200){err.textContent='Inflasi harus antara -50% dan 200%.';say('Inflasinya terlalu ekstrem 😵');return}
+    if(n<1||n>100){err.textContent='Jumlah tahun harus antara 1 dan 100.';say('Tahunnya 1 sampai 100 ya 📅');return}
+    err.textContent='';
+
+    // Perulangan: hitung harga, jumlah buku, dan daya beli tiap tahun
+    var tahun0=2025,harga=p0,prev=p0,prevBuku=0,rows='',idxH=[],idxD=[],buku0=0,bukuN=0,daya=100;
+    for(var t=0;t<=n;t++){
+      if(t>0)harga=harga*(1+inf/100);
+      var buku=Math.floor(uang/harga+1e-9),sisa=uang-buku*harga;
+      daya=p0/harga*100;
+      var ubah=t?(prev/harga-1)*100:null;
+      var turun=t>0&&buku<prevBuku;
+      if(t===0)buku0=buku;
+      bukuN=buku;idxH.push(harga/p0*100);idxD.push(daya);
+      var ic=t===0?'🌱':t===n?'🎓':turun?'📉':'';
+      rows+='<tr'+(turun?' class="drop"':'')+'><td>'+(tahun0+t)+'</td><td>'+rp(harga)+'</td><td>'+buku+' buku</td><td>'+rp(sisa)+'</td><td>'+pct(daya,1)+'</td><td class="'+(ubah!==null&&ubah<0?'neg':'')+'">'+(ubah===null?'–':pct(ubah,2))+'</td><td>'+ic+'</td></tr>';
+      prev=harga;prevBuku=buku;
+    }
+    var hilang=100-daya;
+
+    var W=600,H=160,max=Math.max.apply(null,idxH.concat([100])),p1='',p2='';
+    for(var i=0;i<=n;i++){
+      var x=(n?i/n:0)*W;
+      p1+=(i?' L':'M')+x.toFixed(1)+' '+(H-14-(idxH[i]/max)*(H-34)).toFixed(1);
+      p2+=(i?' L':'M')+x.toFixed(1)+' '+(H-14-(idxD[i]/max)*(H-34)).toFixed(1);
+    }
+
+    $('hasil').innerHTML='<h2>📊 Hasil simulasi</h2>'
+      +'<div class="final"><div>Di tahun '+(tahun0+n)+', uang '+rp(uang)+' hanya cukup untuk</div><div class="num"><span id="akhir">0</span> buku</div><div>(tahun 2025: '+buku0+' buku)</div></div>'
+      +'<div class="stats"><div class="stat s1"><small>Harga buku '+(tahun0+n)+'</small><b class="num">'+rp(harga)+'</b></div><div class="stat s2"><small>Daya beli tersisa</small><b class="num">'+pct(daya,1)+'</b></div><div class="stat s3"><small>Daya beli hilang</small><b class="num">'+pct(hilang,1)+'</b></div></div>'
+      +'<svg class="chart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Grafik harga dan daya beli"><path d="'+p2+' L'+W+' '+H+' L0 '+H+'Z" fill="#cdf1de" opacity=".6"/><path d="'+p1+'" fill="none" stroke="#ff8fb5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="'+p2+'" fill="none" stroke="#6fb7f0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'
+      +'<div class="legend"><span>🩷 Harga buku (2025 = 100%)</span><span>💙 Daya beli uangmu</span></div>'
+      +'<div class="tablewrap"><table><thead><tr><th>Tahun</th><th>Harga/buku</th><th>Bisa beli</th><th>Sisa uang</th><th>Daya beli</th><th>Perubahan</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+
+    animateNum($('akhir'),bukuN);
+    anim('hop');
+    var msg=bukuN<buku0?'Tadaa! Di '+(tahun0+n)+' kamu hanya bisa beli '+bukuN+' buku, turun dari '+buku0+'. Daya belimu hilang '+pct(hilang,1)+' 📉':inf<=0?'Wah, harga tidak naik! Daya belimu aman 🥳':'Jumlah bukunya masih sama, tapi daya belimu tetap turun '+pct(hilang,1)+' ya 🧐';
+    if(hilang>50)msg+=' Hampir separuh nilai uangmu lenyap, lho 😱';
+    setMood(bukuN<buku0?'wow':'smile',bukuN<buku0?'😱':'🤩');
+    emo(['📈','📉','📚','🪙','💸','🎓','✨','🤓'],18);
+    say(msg);
+    setTimeout(function(){setMood('happy','🤓')},2500);
+    $('hasil').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  $('go').addEventListener('click',hitung);
+})();
+</script>
+</body>
+</html>
